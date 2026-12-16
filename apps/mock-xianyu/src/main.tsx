@@ -25,14 +25,43 @@ function Login({ onLogin }: { onLogin: () => void }) {
   return <section className="login-card"><div className="fake-qr" aria-label="模拟二维码">{Array.from({ length: 49 }, (_, index) => <i key={index} className={index % 3 === 0 || index % 7 === 1 ? "on" : ""} />)}</div><h1>扫码登录模拟闲鱼</h1><p>点击按钮模拟手机扫码确认。不会读取真实账号。</p><button data-action="confirm-login" onClick={onLogin}>模拟扫码成功</button></section>;
 }
 
+const draftKey = "jianzuo:mock:listing:MOCK-PRODUCT-001";
+
+function readDraft() {
+  try {
+    const value = JSON.parse(localStorage.getItem(draftKey) || "null");
+    if (!value) return null;
+    if (["title", "description", "price", "saved"].some(key => typeof value[key] !== "string")) {
+      throw new Error("Invalid draft");
+    }
+    return value as { title: string; description: string; price: string; saved: string };
+  } catch {
+    return { title: "", description: "", price: "", saved: "本机草稿读取失败" };
+  }
+}
+
 function Listing() {
+  const [draft] = useState(readDraft);
+  const [saveStatus, setSaveStatus] = useState(draft?.saved || "文字和价格将在本机自动保存");
+  function saveDraft(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const saved = "草稿已保存于 " + new Date().toLocaleString("zh-CN");
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({
+        title: data.get("title"), description: data.get("description"), price: data.get("price"), saved
+      }));
+      setSaveStatus(saved);
+    } catch {
+      setSaveStatus("未保存，请先复制内容并检查本机存储空间");
+    }
+  }
   const [published, setPublished] = useState(false);
   const [images, setImages] = useState<string[]>([]);
-  return <section className="mock-card listing-card"><div className="page-title"><div><span>发布</span><h1>发布闲置</h1><p>模拟页面使用稳定测试标记；真实页面必须重新校准适配器。</p></div><b>草稿自动保存</b></div>
-    <form onSubmit={(event) => { event.preventDefault(); setPublished(true); }}>
-      <label>标题<input data-jianzuo-field="title" placeholder="填写标题" maxLength={60} /></label>
-      <label>描述<textarea data-jianzuo-field="description" placeholder="描述商品详情" rows={8} /></label>
-      <label>价格<input data-jianzuo-field="price" placeholder="0.00" inputMode="decimal" /></label>
+  return <section className="mock-card listing-card"><div className="page-title"><div><span>发布</span><h1>发布闲置</h1><p>模拟页面使用稳定测试标记；真实页面必须重新校准适配器。</p></div><b role="status">{saveStatus} · 图片需重新选择</b></div>
+    <form onInput={(event) => saveDraft(event.currentTarget)} onSubmit={(event) => { event.preventDefault(); setPublished(true); }}>
+      <label>标题<input data-jianzuo-field="title" name="title" defaultValue={draft?.title} placeholder="填写标题" maxLength={60} /></label>
+      <label>描述<textarea data-jianzuo-field="description" name="description" defaultValue={draft?.description} placeholder="描述商品详情" rows={8} /></label>
+      <label>价格<input data-jianzuo-field="price" name="price" defaultValue={draft?.price} placeholder="0.00" inputMode="decimal" /></label>
       <label>商品图片<input data-jianzuo-field="images" type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => setImages(Array.from(event.target.files ?? []).map((file) => file.name))} /><span className="upload-zone">点击或由扩展上传图片</span>{images.length > 0 && <small>{images.join("、")}</small>}</label>
       <button data-jianzuo-action="publish" type="submit">确认发布</button>
     </form>
