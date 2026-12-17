@@ -51,6 +51,11 @@ export function BrowserPage() {
 
   return <div className="page-stack">
     <PageHeader eyebrow="账号与专用浏览器" title="账号中心" description="单账号绑定、独立 Chrome / Edge 资料目录、前台聚焦与扫码登录状态都在这里管理；扩展不接触 Cookie。" />
+    <details className="panel" style={{padding:16}}>
+      <summary style={{cursor:"pointer"}}>首次连接 · 本机训练站自检</summary>
+      <p>在安装了连接助手的同一浏览器中打开 <a href="http://127.0.0.1:8787/mock/" target="_blank" rel="noreferrer">本机训练站</a>，点击扩展弹窗的「本机训练站自检」。</p>
+      <p>工作台 · {status.isError?"读取失败":status.data?.pairing?.paired?"已有配对":"等待配对"}。连接后请核对下方最近心跳。若遇到验证请停止并转人工。</p>
+    </details>
     {status.isLoading ? <LoadingState /> : <div className="browser-grid">
       <Panel className="browser-status-card">
         <SectionHeader title="当前连接" description="资料目录不会进入数据库、日志或备份。" />

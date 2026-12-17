@@ -34,3 +34,24 @@ form.addEventListener("submit", (event) => {
 });
 reconnect.addEventListener("click", () => chrome.runtime.sendMessage({ type: "reconnect" }, () => { feedback.textContent = "已请求重新连接"; setTimeout(refresh, 600); }));
 refresh();
+
+const probe = document.querySelector("#probe");
+probe.onclick = async () => {
+  const output = document.querySelector("#probe-result");
+  output.textContent = "正在检查本机训练站…";
+  probe.disabled = true;
+  const timeout = new Promise(resolve => setTimeout(()=>resolve(null),3500));
+  const result = await Promise.race([timeout, chrome.runtime.sendMessage({type:"training-probe"}).catch(()=>null)]);
+  const station = !result || result.problem ? "未取得状态，请重新加载扩展" :
+    !result.count ? "未打开，请访问 127.0.0.1:8787/mock/" :
+    result.count>1 ? "有多个训练站，请只保留一个" :
+    result.stopped ? "正在验证，停止操作并转人工" :
+    result.ready ? "本机页面已响应" : "页面未就绪，请刷新训练站";
+  output.replaceChildren(...[
+    "弹窗 · 已响应",
+    "扩展后台 · "+(result?"已响应":"连接中断，请重新加载"),
+    "训练站 · "+station,
+    "工作台通道 · "+(!result||result.problem?"未核对":result.channel?"已连接，请在账号中心核对心跳":"未连接，请检查本机服务和配对状态"),
+  ].map(text=>{const line=document.createElement("div");line.textContent=text;return line;}));
+  probe.disabled = false;
+};

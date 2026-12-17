@@ -1,3 +1,5 @@
+import "../../../../docs/site/training.js";
+import { createElement } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle, Clock, Package, Robot, Storefront, WarningCircle } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
@@ -13,7 +15,8 @@ export function DashboardPage() {
   const prepared = data.productCounts.CONTENT_READY + data.productCounts.READY_TO_PUBLISH + data.productCounts.PUBLISHED;
 
   return <div className="page-stack">
-    <PageHeader eyebrow="今日运营工作" title="经营总览" description="先处理风险和材料，再安排内容与发布。模拟数据与真实数据始终分开。" actions={<Link className="button button-primary button-normal" to="/content">继续准备商品 <ArrowRight /></Link>} />
+    <PageHeader eyebrow="今日运营工作" title="经营总览" description="先用模拟订单逐步验证交付。下方经营数据独立读取。" actions={<Link className="button button-primary button-normal" to="/content">继续准备商品 <ArrowRight /></Link>} />
+    {createElement("order-rehearsal")}
     <section className="metrics-strip" aria-label="关键经营数据">
       <Metric label="商品准备" value={`${prepared} / 24`} hint="已生成内容" />
       <Metric label="待审批动作" value={data.pendingApprovals} hint="发布与高风险写操作" tone={data.pendingApprovals ? "price" : "default"} />

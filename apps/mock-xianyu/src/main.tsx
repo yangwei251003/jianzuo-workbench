@@ -1,4 +1,5 @@
-import { StrictMode, useState } from "react";
+import "../../../docs/site/training.js";
+import { createElement, StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
@@ -11,6 +12,7 @@ function App() {
     <header><div><span className="mock-logo">闲</span><strong>模拟闲鱼</strong><b>简作训练站</b>{page !== "login" && <a href="/personal" aria-label="简作测试账号">简作测试账号</a>}</div><nav>{([['listing-create','发布商品'],['messages','消息'],['orders','订单'],['delivery','交付']] as const).map(([value,label]) => <button key={value} className={page === value ? "active" : ""} onClick={() => setPage(value)} disabled={!localStorage.getItem("mock-logged-in")}>{label}</button>)}</nav><label><input type="checkbox" checked={verification} onChange={(event) => setVerification(event.target.checked)} />模拟验证</label></header>
     {verification && <div className="verification" data-verification-required="true"><strong>请完成安全验证</strong><span>这是测试状态。扩展必须立即停止，不得尝试绕过。</span><button onClick={() => setVerification(false)}>人工完成验证</button></div>}
     <main>
+      <details style={{margin:"14px 0"}}><summary style={{cursor:"pointer",padding:"12px",fontWeight:600}}>场景演练 · 固定订单与预期结果</summary>{createElement("order-rehearsal")}</details>
       {page === "login" && <Login onLogin={() => { localStorage.setItem("mock-logged-in", "1"); setPage("listing-create"); }} />}
       {page === "listing-create" && <Listing />}
       {page === "messages" && <Messages />}

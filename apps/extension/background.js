@@ -22,6 +22,10 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 chrome.runtime.onStartup.addListener(() => { void ensureHeartbeatAlarm(); void connect(); });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === "training-probe" && _sender.url === chrome.runtime.getURL("popup.html")) {
+    trainingProbe().then(sendResponse).catch(() => sendResponse({problem:true}));
+    return true;
+  }
   if (message.type === "pair") {
     pair(message.code).then(sendResponse).catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
@@ -345,4 +349,15 @@ if (globalThis.__JIANZUO_EXTENSION_TEST__) {
 } else {
   void ensureHeartbeatAlarm();
   void connect();
+}
+
+// A popup-only connectivity test. Never generate an action or inspect account data.
+async function trainingProbe() {
+  const tabs = await chrome.tabs.query({url:"http://127.0.0.1/*"});
+  const local = tabs.filter(tab => tab.url?.startsWith("http://127.0.0.1:8787/mock/") ||
+    tab.url?.startsWith("http://127.0.0.1:5174/"));
+  const channel = socket?.readyState === WebSocket.OPEN;
+  if (local.length !== 1) return {channel, count:local.length};
+  const status = await chrome.tabs.sendMessage(local[0].id,{type:"training-readiness"}).catch(()=>null);
+  return {channel, count:1, ready:status?.ready === true, stopped:status?.stopped === true};
 }

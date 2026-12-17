@@ -1,4 +1,13 @@
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === "training-readiness") {
+    const local = (location.origin === "http://127.0.0.1:8787" && location.pathname.startsWith("/mock/")) ||
+      location.origin === "http://127.0.0.1:5174";
+    sendResponse({
+      ready: local && !!document.querySelector(".mock-shell[data-jianzuo-page] order-rehearsal"),
+      stopped: local && !!document.querySelector('[data-verification-required="true"]')
+    });
+    return;
+  }
   if (message.type === "inspect") { inspect().then(sendResponse); return true; }
   if (message.type === "command") { execute(message.command).then(sendResponse).catch((error) => inspect().then((info) => sendResponse({ ...info, status: "failed", summary: error.message }))); return true; }
 });
